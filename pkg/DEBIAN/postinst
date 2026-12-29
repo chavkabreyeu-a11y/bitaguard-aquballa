@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+chmod 0755 /var/jb/usr/lib/TweakInject/bita_guard.dylib || true
+chmod 0644 /var/jb/usr/lib/TweakInject/bita_guard.plist || true
+exit 0

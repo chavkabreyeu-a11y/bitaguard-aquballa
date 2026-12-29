@@ -1,0 +1,7 @@
+Package: br.com.aquballa.bitaguard
+Name: Bita Guard
+Version: 1.0.0-1
+Architecture: iphoneos-arm64
+Maintainer: aquballa
+Section: Tweaks
+Description: Rootless dylib guard and crash logger for com.mrplot.mundobitaiphone (v1.5).
