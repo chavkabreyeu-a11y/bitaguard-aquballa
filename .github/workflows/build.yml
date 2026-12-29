@@ -1,0 +1,43 @@
+name: Build bita_guard dylib and rootless deb
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dpkg (for .deb packaging)
+        run: brew install dpkg
+
+      - name: Compile arm64 dylib for iOS 16.7
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang -arch arm64 -isysroot "$SDK" -miphoneos-version-min=16.0 \
+            -dynamiclib -fobjc-arc src/bita_guard.m -o bita_guard.dylib
+          codesign -s - bita_guard.dylib
+
+      - name: Stage rootless .deb payload
+        run: |
+          rm -rf staging
+          mkdir -p staging/DEBIAN staging/var/jb/usr/lib/TweakInject
+          cp pkg/DEBIAN/control staging/DEBIAN/control
+          cp pkg/DEBIAN/postinst staging/DEBIAN/postinst
+          chmod 0755 staging/DEBIAN/postinst
+          cp bita_guard.dylib staging/var/jb/usr/lib/TweakInject/bita_guard.dylib
+          cp src/bita_guard.plist staging/var/jb/usr/lib/TweakInject/bita_guard.plist
+          dpkg-deb --root-owner-group -Zxz -b staging br.com.aquballa.bitaguard_1.0.0-1_iphoneos-arm64.deb
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bita-guard-rootless
+          path: |
+            bita_guard.dylib
+            src/bita_guard.plist
+            br.com.aquballa.bitaguard_1.0.0-1_iphoneos-arm64.deb
